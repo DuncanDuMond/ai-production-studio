@@ -1,5 +1,19 @@
 # Production Studio maintenance update
 
+## Local Ollama inference — 2026-12-25
+
+Added a real local execution path alongside the deterministic fixture and the LiteLLM proxy.
+`mode: "local"` with `engine: "ollama"` sends one structured request to a configured Ollama
+endpoint, then runs the same Guardrails, strict-schema and citation-provenance checks. The client
+reports installed models and loaded VRAM through `GET /api/local/models`, records prompt/completion
+token counts and latency on the run, and never falls back to another provider. Ollama is selected
+explicitly by the request; `STUDIO_OLLAMA_MODEL` and `STUDIO_OLLAMA_BASE_URL` are server settings.
+Ten tests cover success, token usage, non-JSON and altered-citation blocking, missing model,
+unreachable endpoint, URL validation, discovery, live-mode rejection, and simulation isolation.
+
+Not included: side-by-side comparison, automatic model selection or download, and GPU scheduling.
+Those remain documented limits in `docs/LOCAL-MODEL.md`.
+
 ## Current Priority 1 dependency refresh — 2026-12-22 UTC
 
 Local dependency maintenance at base `d2755241`; no commits, pushes, live data

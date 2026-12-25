@@ -157,6 +157,15 @@ def create_app(db_path=None, runner=None):
         finally:
             app.state.run_slots.release()
 
+    @app.get("/api/local/models")
+    def local_models():
+        from . import ollama
+
+        try:
+            return {"reachable": True, **ollama.list_models()}
+        except ollama.OllamaError as exc:
+            return {"reachable": False, "models": [], "running": [], "error": str(exc)}
+
     @app.get("/api/summary")
     def summary():
         return store.summary()

@@ -74,7 +74,7 @@ When `STUDIO_API_TOKEN` is set, send `Authorization: Bearer ...` for every API e
 
 State lives at `data/studio.db` (override `STUDIO_DB_PATH`). SQLite data includes submitted text in plaintext. This is a **single-operator** application; projects are not multi-tenant authorization boundaries. Keep one server worker for process-local limits. Configure TLS/SSO, retention, backups and distributed limits before shared/public production use.
 
-See [database backup, restore and retention](docs/DATABASE-MAINTENANCE.md) and the [historical database exposure assessment](docs/DATABASE-EXPOSURE.md). Removing a database from the current tree does not erase old Git objects or revoke credentials.
+See [database backup, restore and retention](docs/DATABASE-MAINTENANCE.md) and the [historical database exposure assessment](docs/DATABASE-EXPOSURE.md). Removing a database from the current tree does not erase old Git objects or revoke credentials. Local Ollama inference, model discovery and usage reporting are documented in [LOCAL-MODEL](docs/LOCAL-MODEL.md).
 
 ## Project layout
 
