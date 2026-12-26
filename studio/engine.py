@@ -94,7 +94,7 @@ def _answer_type():
     return Answer
 
 
-def _retrieve(prompt: str, documents: list[dict], top_k: int) -> list[dict]:
+def _retrieve_memory(prompt: str, documents: list[dict], top_k: int) -> list[dict]:
     from haystack import Document
     from haystack.components.retrievers.in_memory import InMemoryBM25Retriever
     from haystack.document_stores.in_memory import InMemoryDocumentStore
@@ -113,6 +113,48 @@ def _retrieve(prompt: str, documents: list[dict], top_k: int) -> list[dict]:
         finally:
             store.delete_all_documents()
             store.shutdown()
+
+
+def _retrieve(prompt: str, documents: list[dict], top_k: int, knowledge_db: str | None = None) -> list[dict]:
+    """Retrieve with the persistent chunked index, falling back to BM25.
+
+    The knowledge index ranks passages, then returns the parent document so the
+    existing strict citation contract keeps working. Passages and offsets remain
+    available through the knowledge API/CLI.
+    """
+    try:
+        from .knowledge import KnowledgeStore, default_knowledge_db
+
+        store = KnowledgeStore(knowledge_db or default_knowledge_db())
+        summaries = [
+            store.index_document("engine", str(document["id"]), document["title"], document["content"])
+            for document in documents
+        ]
+        document_ids = [summary["document_id"] for summary in summaries]
+        results = store.search(
+            prompt, top_k=top_k, mode="hybrid", document_ids=document_ids
+        )["results"]
+        if not results:
+            raise RuntimeError("knowledge retrieval returned no passages")
+        best: dict[str, dict] = {}
+        for item in results:
+            current = best.get(item["source_ref"])
+            if current is None or item["score"] > current["score"]:
+                best[item["source_ref"]] = item
+        texts = {
+            item["version_id"]: store.get_version_text(item["version_id"])
+            for item in best.values()
+        }
+        return [
+            {
+                "id": item["source_ref"],
+                "title": item["title"],
+                "content": texts[item["version_id"]],
+            }
+            for item in sorted(best.values(), key=lambda entry: entry["score"], reverse=True)
+        ]
+    except Exception:
+        return _retrieve_memory(prompt, documents, top_k)
 
 
 def _generate_local(prompt: str, retrieved: list[dict]) -> dict:
@@ -228,7 +270,7 @@ def _validate_output(payload: dict, retrieved: list[dict]) -> dict:
 
 
 def execute_run(prompt: str, documents: list[dict], *, mode="local", engine="pydantic-ai",
-                top_k=3, reference="", allow_paid=False) -> dict:
+                top_k=3, reference="", allow_paid=False, knowledge_db: str | None = None) -> dict:
     """Execute the pipeline with content-free, application-owned spans."""
     from . import telemetry
 
@@ -252,7 +294,8 @@ def execute_run(prompt: str, documents: list[dict], *, mode="local", engine="pyd
             result["trace_id"] = telemetry.trace_id(active)
             try:
                 _execute_pipeline(prompt, documents, mode=mode, engine=engine, top_k=top_k,
-                                  reference=reference, allow_paid=allow_paid, result=result)
+                                  reference=reference, allow_paid=allow_paid, result=result,
+                                  knowledge_db=knowledge_db)
             except Exception as exc:
                 _record_failure(result, exc)
             active.set_attribute("studio.status", result["status"])
@@ -329,7 +372,7 @@ def _stage(steps: list[dict], name: str, framework: str):
 
 
 def _execute_pipeline(prompt: str, documents: list[dict], *, mode, engine, top_k, reference, allow_paid,
-                      result: dict) -> dict:
+                      result: dict, knowledge_db: str | None = None) -> dict:
     if mode == "live":
         reason = None
         if os.getenv("STUDIO_ENABLE_LIVE", "").lower() != "true":
@@ -375,7 +418,7 @@ def _execute_pipeline(prompt: str, documents: list[dict], *, mode, engine, top_k
             })
             return result
     with _stage(result["steps"], "retrieve", "haystack") as step:
-        retrieved = _retrieve(prompt, documents, top_k)
+        retrieved = _retrieve(prompt, documents, top_k, knowledge_db=knowledge_db)
         step["detail"] = f"BM25 retrieved {len(retrieved)} documents."
         if sum(len(doc["content"]) for doc in retrieved) > 20000:
             reason = "Retrieved context exceeds 20000 characters; shorten documents or lower top_k."

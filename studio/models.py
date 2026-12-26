@@ -15,6 +15,14 @@ class DocumentInput(BaseModel):
     content: str = Field(min_length=1, max_length=50000)
 
 
+class KnowledgeDocumentInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=200000)
+    source_type: str = Field(default="text", min_length=1, max_length=50)
+    source_ref: str | None = Field(default=None, max_length=500)
+
+
 class RunInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     prompt: str = Field(min_length=1, max_length=8000)

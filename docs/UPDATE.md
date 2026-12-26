@@ -28,6 +28,26 @@ and the CLI. Cost totals remain null unless an executor supplies cost.
 Not included: a CLI judge, bundled cost pricing, and any claim that the smoke set measures model
 quality.
 
+## Document retrieval and knowledge management — 2026-12-26
+
+Added a persistent SQLite knowledge index with passage chunking, FTS5 BM25, optional embedding-based
+semantic search fused by reciprocal rank fusion, document versions, duplicate/near-duplicate links,
+and export with offsets. Ingestion covers Markdown, text, CSV, JSON, YAML and HTML, with optional
+PDF/DOCX support via pypdf/python-docx; Obsidian vaults and explicitly supplied repositories or
+local directories can be indexed selectively. The engine now uses the persistent index for runs
+while returning document-level citations for the existing strict provenance contract; passage-level
+citations are available through `studio.knowledge` and `/api/knowledge/*`.
+
+Added the CLI (`file`, `directory`, `vault`, `repository`, `search`, `documents`, `versions`,
+`links`, `delete`, `stats`, `export`), API routes, 17 knowledge tests, 2 API integration tests and
+an optional repository allowlist. Verified: 221 passed, 2 opt-in skips, 47 subtests; ruff and
+deployment policy clean.
+
+Limits: semantic search requires an opted-in OpenAI-compatible embeddings endpoint and otherwise
+falls back to lexical search with `semantic_available: false`; exact duplicates are skipped, near
+duplicates are indexed and linked; PDF/DOCX packages are optional and not in the lockfile; there is
+no neural reranker, ACL system or vector database. Full details are in `docs/KNOWLEDGE.md`.
+
 ## Current Priority 1 dependency refresh — 2026-12-22 UTC
 
 Local dependency maintenance at base `d2755241`; no commits, pushes, live data

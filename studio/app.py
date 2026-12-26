@@ -5,18 +5,19 @@ from collections import deque
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from studio.models import DocumentInput, ProjectInput, RunInput
+from studio.knowledge import KnowledgeError, KnowledgeStore
+from studio.models import DocumentInput, KnowledgeDocumentInput, ProjectInput, RunInput
 from studio.security import SecurityMiddleware
 from studio.store import Store, timestamp
 from studio.telemetry import export_enabled
 
 
-def create_app(db_path=None, runner=None):
+def create_app(db_path=None, runner=None, knowledge_db=None):
     token = os.getenv("STUDIO_API_TOKEN", "")
     if os.getenv("STUDIO_ENV", "local") == "production" and len(token) < 32:
         raise ValueError("Production requires STUDIO_API_TOKEN with at least 32 characters.")
@@ -27,6 +28,11 @@ def create_app(db_path=None, runner=None):
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
     store = Store(db_path or os.getenv("STUDIO_DB_PATH", "data/studio.db"))
     app.state.store = store
+    if knowledge_db is None:
+        knowledge_db = str(Path(db_path).with_name("knowledge.db")) if db_path else os.getenv(
+            "STUDIO_KNOWLEDGE_DB", "data/knowledge.db"
+        )
+    app.state.knowledge = KnowledgeStore(knowledge_db)
     app.state.run_slots = threading.BoundedSemaphore(2)
     run_times = deque()
     rate_lock = threading.Lock()
@@ -120,7 +126,11 @@ def create_app(db_path=None, runner=None):
             if executor is None:
                 from studio.engine import execute_run
 
-                executor = execute_run
+                knowledge_db = str(app.state.knowledge.path)
+
+                def executor(prompt, documents, **kwargs):
+                    kwargs["knowledge_db"] = knowledge_db
+                    return execute_run(prompt, documents, **kwargs)
             started = time.perf_counter()
             try:
                 result = executor(
@@ -165,6 +175,41 @@ def create_app(db_path=None, runner=None):
             return {"reachable": True, **ollama.list_models()}
         except ollama.OllamaError as exc:
             return {"reachable": False, "models": [], "running": [], "error": str(exc)}
+
+    @app.get("/api/knowledge/documents")
+    def knowledge_documents():
+        return {"items": app.state.knowledge.documents()}
+
+    @app.post("/api/knowledge/documents", status_code=201)
+    def create_knowledge_document(body: KnowledgeDocumentInput):
+        source_ref = body.source_ref or str(uuid4())
+        try:
+            return app.state.knowledge.index_document(
+                body.source_type, source_ref, body.title, body.text
+            )
+        except KnowledgeError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @app.get("/api/knowledge/search")
+    def knowledge_search(
+        query: str = Query(min_length=1),
+        top_k: int = Query(5, ge=1, le=50),
+        mode: str = "hybrid",
+    ):
+        try:
+            return app.state.knowledge.search(query, top_k=top_k, mode=mode)
+        except KnowledgeError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @app.get("/api/knowledge/stats")
+    def knowledge_stats():
+        return app.state.knowledge.stats()
+
+    @app.delete("/api/knowledge/documents/{document_id}", status_code=204)
+    def delete_knowledge_document(document_id: str):
+        if not app.state.knowledge.delete_document(document_id):
+            raise HTTPException(404, "Document not found.")
+        return Response(status_code=204)
 
     @app.get("/api/summary")
     def summary():
