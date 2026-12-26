@@ -66,7 +66,6 @@ invented; `cost` is not reported.
 ```console
 set STUDIO_OLLAMA_MODEL=qwen3.5:4b
 uv run --frozen uvicorn studio.app:create_app --factory --port 8000
-```
 
 Then, with the studio running:
 
