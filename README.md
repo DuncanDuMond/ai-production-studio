@@ -13,7 +13,7 @@ uv sync --frozen
 uv run --frozen python -m uvicorn studio.app:app --host 127.0.0.1 --port 8765
 ```
 
-Open **http://127.0.0.1:8765**. On Windows you can also run `start.cmd` from this directory. Keep the server terminal open. All third-party versions are recorded in `uv.lock`.
+Open **[http://127.0.0.1:8765](http://127.0.0.1:8765)**. On Windows you can also run `start.cmd` from this directory. Keep the server terminal open. All third-party versions are recorded in `uv.lock`.
 
 1. Create a workspace or import the explicitly labeled sample from the interface.
 2. Add text documents with titles. Content stays in the local database unless you explicitly select a live run or configure telemetry.
@@ -24,7 +24,7 @@ Open **http://127.0.0.1:8765**. On Windows you can also run `start.cmd` from thi
 ## Repository roles
 
 | Repository | Role |
-|---|---|
+| --- | --- |
 | [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector) | Opt-in OTLP trace pipeline and service fan-out |
 | [Langfuse](https://github.com/langfuse/langfuse) | LLM observability destination; self-host service configuration |
 | [Phoenix](https://github.com/Arize-ai/phoenix) | Trace inspection destination; self-host service configuration |
