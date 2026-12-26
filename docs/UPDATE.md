@@ -262,3 +262,11 @@ not a Langfuse/Phoenix deployment, cloud release, paid provider test, or securit
 certification. Public deployment remains gated on the unresolved advisories,
 identity/TLS/budgets, service migrations, and separately authorized integration
 verification.
+
+## Agent registry (Priority 5)
+
+Adds a persistent agent registry with prompt versions, explicit approval, rollback, evaluation history and a CLI/HTTP interface. Agents store responsibility, system prompt, personality, model settings, tools, knowledge sources and evaluation dataset references. Version 1 is created approved and active; later versions are drafts until approved, and approval supersedes the previous active version. Rollback creates a new approved version carrying the target configuration, so history is append-only. Evaluations run the active version through the existing deterministic benchmark harness, record totals/aggregate/per-case results, and keep model-graded metrics `not_run` unless a judge supplies scores. The registry never modifies an external Hermes profile; exports are available for review or manual re-registration.
+
+Verification: seven new registry/API tests cover CRUD, draft/approval/supersession, rollback, archive/delete, validation errors, evaluation history and API error paths. Full suite: **228 passed, 2 skipped, 47 subtests passed** (131s). Ruff, deployment-policy and locked-dependency checks pass; the isolated Docker image was not rebuilt for this change.
+
+Dependency note: DeepEval 3.9.9's pytest plugin passes `profiles_sample_rate`, removed in Sentry SDK 3.1, so the lock now pins `sentry-sdk<3` (2.78.0). This is a compatibility pin for the plugin, not a vulnerability ignore.

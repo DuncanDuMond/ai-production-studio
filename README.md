@@ -69,12 +69,13 @@ On Windows cmd.exe use `set PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before the pytest 
 - `GET/POST /api/projects/{id}/documents`; `DELETE /api/projects/{id}/documents/{document_id}`
 - `GET/POST /api/projects/{id}/runs` (history currently returns the newest 200 per workspace)
 - `GET /api/runs/{id}` and `/api/runs/{id}/export`
+- `GET/POST /api/agents`, `/api/agents/{id}`, `/api/agents/{id}/versions`, `/api/agents/{id}/evaluate`, `/api/agents/{id}/runs` and `/api/agent-runs/{id}`
 
 When `STUDIO_API_TOKEN` is set, send `Authorization: Bearer ...` for every API endpoint except health. The interface keeps a token only in current-page memory. `STUDIO_ENV=production` refuses to start without a token of at least 32 characters.
 
 State lives at `data/studio.db` (override `STUDIO_DB_PATH`). SQLite data includes submitted text in plaintext. This is a **single-operator** application; projects are not multi-tenant authorization boundaries. Keep one server worker for process-local limits. Configure TLS/SSO, retention, backups and distributed limits before shared/public production use.
 
-See [database backup, restore and retention](docs/DATABASE-MAINTENANCE.md) and the [historical database exposure assessment](docs/DATABASE-EXPOSURE.md). Removing a database from the current tree does not erase old Git objects or revoke credentials. Local Ollama inference, model discovery and usage reporting are documented in [LOCAL-MODEL](docs/LOCAL-MODEL.md). Evaluation datasets, metrics and baseline comparison are documented in [EVALUATION](docs/EVALUATION.md). Persistent knowledge indexing, passage-level retrieval, versions and duplicates are documented in [KNOWLEDGE](docs/KNOWLEDGE.md).
+See [database backup, restore and retention](docs/DATABASE-MAINTENANCE.md) and the [historical database exposure assessment](docs/DATABASE-EXPOSURE.md). Removing a database from the current tree does not erase old Git objects or revoke credentials. Local Ollama inference, model discovery and usage reporting are documented in [LOCAL-MODEL](docs/LOCAL-MODEL.md). Evaluation datasets, metrics and baseline comparison are documented in [EVALUATION](docs/EVALUATION.md). Persistent knowledge indexing, passage-level retrieval, versions and duplicates are documented in [KNOWLEDGE](docs/KNOWLEDGE.md). The agent registry, prompt versions, approvals, rollbacks and evaluation history are documented in [AGENT REGISTRY](docs/agent-registry.md).
 
 ## Project layout
 

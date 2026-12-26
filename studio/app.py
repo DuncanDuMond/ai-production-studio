@@ -10,14 +10,24 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from studio.agents import AgentError, AgentNotFound, AgentStore
 from studio.knowledge import KnowledgeError, KnowledgeStore
-from studio.models import DocumentInput, KnowledgeDocumentInput, ProjectInput, RunInput
+from studio.models import (
+    AgentEvaluateInput,
+    AgentInput,
+    AgentVersionInput,
+    DocumentInput,
+    KnowledgeDocumentInput,
+    ProjectInput,
+    RollbackInput,
+    RunInput,
+)
 from studio.security import SecurityMiddleware
 from studio.store import Store, timestamp
 from studio.telemetry import export_enabled
 
 
-def create_app(db_path=None, runner=None, knowledge_db=None):
+def create_app(db_path=None, runner=None, knowledge_db=None, agents_db=None):
     token = os.getenv("STUDIO_API_TOKEN", "")
     if os.getenv("STUDIO_ENV", "local") == "production" and len(token) < 32:
         raise ValueError("Production requires STUDIO_API_TOKEN with at least 32 characters.")
@@ -29,10 +39,19 @@ def create_app(db_path=None, runner=None, knowledge_db=None):
     store = Store(db_path or os.getenv("STUDIO_DB_PATH", "data/studio.db"))
     app.state.store = store
     if knowledge_db is None:
-        knowledge_db = str(Path(db_path).with_name("knowledge.db")) if db_path else os.getenv(
-            "STUDIO_KNOWLEDGE_DB", "data/knowledge.db"
+        knowledge_db = (
+            str(Path(db_path).with_name("knowledge.db"))
+            if db_path
+            else os.getenv("STUDIO_KNOWLEDGE_DB", "data/knowledge.db")
         )
     app.state.knowledge = KnowledgeStore(knowledge_db)
+    if agents_db is None:
+        agents_db = (
+            str(Path(db_path).with_name("agents.db"))
+            if db_path
+            else os.getenv("STUDIO_AGENTS_DB", "data/agents.db")
+        )
+    app.state.agents = AgentStore(agents_db)
     app.state.run_slots = threading.BoundedSemaphore(2)
     run_times = deque()
     rate_lock = threading.Lock()
@@ -131,6 +150,7 @@ def create_app(db_path=None, runner=None, knowledge_db=None):
                 def executor(prompt, documents, **kwargs):
                     kwargs["knowledge_db"] = knowledge_db
                     return execute_run(prompt, documents, **kwargs)
+
             started = time.perf_counter()
             try:
                 result = executor(
@@ -184,9 +204,7 @@ def create_app(db_path=None, runner=None, knowledge_db=None):
     def create_knowledge_document(body: KnowledgeDocumentInput):
         source_ref = body.source_ref or str(uuid4())
         try:
-            return app.state.knowledge.index_document(
-                body.source_type, source_ref, body.title, body.text
-            )
+            return app.state.knowledge.index_document(body.source_type, source_ref, body.title, body.text)
         except KnowledgeError as exc:
             raise HTTPException(400, str(exc)) from None
 
@@ -209,6 +227,120 @@ def create_app(db_path=None, runner=None, knowledge_db=None):
     def delete_knowledge_document(document_id: str):
         if not app.state.knowledge.delete_document(document_id):
             raise HTTPException(404, "Document not found.")
+        return Response(status_code=204)
+
+    def _agent_error(exc: AgentError) -> HTTPException:
+        if isinstance(exc, AgentNotFound):
+            return HTTPException(404, str(exc))
+        return HTTPException(400, str(exc))
+
+    @app.get("/api/agents")
+    def agents():
+        return {"items": app.state.agents.list_agents()}
+
+    @app.post("/api/agents", status_code=201)
+    def create_agent(body: AgentInput):
+        try:
+            return app.state.agents.create_agent(
+                body.name,
+                description=body.description,
+                responsibility=body.responsibility,
+                system_prompt=body.system_prompt,
+                personality=body.personality,
+                model_config=body.model_settings,
+                tools=body.tools,
+                knowledge_sources=body.knowledge_sources,
+                evaluation_datasets=body.evaluation_datasets,
+            )
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.get("/api/agents/{agent_id}")
+    def show_agent(agent_id: str):
+        try:
+            return app.state.agents.get_agent(agent_id)
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.get("/api/agents/{agent_id}/versions")
+    def agent_versions(agent_id: str):
+        try:
+            return {"items": app.state.agents.versions(agent_id)}
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.post("/api/agents/{agent_id}/versions", status_code=201)
+    def propose_agent_version(agent_id: str, body: AgentVersionInput):
+        try:
+            return app.state.agents.propose_version(
+                agent_id,
+                system_prompt=body.system_prompt,
+                personality=body.personality,
+                model_config=body.model_settings,
+                tools=body.tools,
+                knowledge_sources=body.knowledge_sources,
+                notes=body.notes,
+            )
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.post("/api/agents/{agent_id}/versions/{version_id}/approve")
+    def approve_agent_version(agent_id: str, version_id: str):
+        try:
+            return app.state.agents.approve_version(agent_id, version_id)
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.post("/api/agents/{agent_id}/rollback")
+    def rollback_agent_version(agent_id: str, body: RollbackInput):
+        try:
+            return app.state.agents.rollback(agent_id, body.version_id)
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.post("/api/agents/{agent_id}/archive")
+    def archive_agent(agent_id: str):
+        try:
+            return app.state.agents.archive_agent(agent_id)
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.post("/api/agents/{agent_id}/evaluate", status_code=201)
+    def evaluate_agent(agent_id: str, body: AgentEvaluateInput):
+        try:
+            return app.state.agents.evaluate(
+                agent_id,
+                body.dataset,
+                engine=body.engine,
+                mode=body.mode,
+                top_k=body.top_k,
+                knowledge_db=str(app.state.knowledge.path),
+                allow_paid=body.allow_paid,
+            )
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.get("/api/agents/{agent_id}/runs")
+    def agent_runs(agent_id: str):
+        try:
+            return {"items": app.state.agents.runs(agent_id)}
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.get("/api/agent-runs/{run_id}")
+    def agent_run(run_id: str):
+        try:
+            return app.state.agents.get_run(run_id)
+        except AgentError as exc:
+            raise _agent_error(exc) from None
+
+    @app.delete("/api/agents/{agent_id}", status_code=204)
+    def delete_agent(agent_id: str):
+        try:
+            if not app.state.agents.delete_agent(agent_id):
+                raise AgentNotFound("Agent not found.")
+        except AgentError as exc:
+            raise _agent_error(exc) from None
         return Response(status_code=204)
 
     @app.get("/api/summary")
