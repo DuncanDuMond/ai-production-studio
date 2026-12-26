@@ -37,7 +37,7 @@ from that file. All services have profiles; no service starts implicitly. Separa
 also prevent mandatory interpolation for a backend you did not select.
 
 | Additional file | Profile | Services / loopback UI |
-|---|---|---|
+| --- | --- | --- |
 | None (base only) | `studio` | Studio, `http://127.0.0.1:8765` |
 | `compose.proxy.yml` | `proxy` | LiteLLM, port 4000 |
 | `compose.phoenix.yml` | `phoenix` | Phoenix, `http://127.0.0.1:6006` |
@@ -164,7 +164,7 @@ S3 API alone is published at `127.0.0.1:9090` because browser media uploads use 
 URLs. Internal service traffic uses `http://minio:9000`; the web service has separate
 internal and browser-facing media endpoints. Event and media credentials are mandatory;
 batch exports and in-app AI-agent features are disabled. Self-host operation, including
-storage and worker maintenance, is your responsibility.[11][14]
+storage and worker maintenance, is your responsibility.[11][14](https://langfuse.com/self-hosting/deployment/docker-compose)
 
 The `LANGFUSE_INIT_*` values provision a local organization, project, operator and API-key
 pair. Bootstrap variables are **not** a credential-rotation mechanism for an already
@@ -216,7 +216,7 @@ merging multiple target files is not a supported way to configure routes.
 Routing is explicit:
 
 | Target | Exact HTTP traces endpoint | Authorization |
-|---|---|---|
+| --- | --- | --- |
 | Phoenix | `http://phoenix:6006/v1/traces` | `Bearer ${env:PHOENIX_API_KEY}` |
 | Langfuse | `http://langfuse-web:3000/api/public/otel/v1/traces` | `Basic ${env:LANGFUSE_BASIC_AUTH}` |
 
@@ -329,7 +329,7 @@ Upstream examples contain insecure defaults that were not copied into this deplo
 **Phoenix is source-available under Elastic License 2.0**, not permissively licensed or
 OSI-approved open source; its license restricts hosted/managed services exposing a
 substantial set of its functionality.[26] Langfuse core is MIT with separately licensed
-enterprise directories; LiteLLM likewise separates its enterprise directory.[25][32]
+enterprise directories; LiteLLM likewise separates its enterprise directory [25], [32].
 Review those terms, each infrastructure image and transitive dependencies before
 redistribution or commercial hosting. These notes are not legal advice. The latest
 observed repository release is distinct from the installed SDK version in `uv.lock`;
@@ -337,14 +337,14 @@ compatibility-constrained SDKs are intentionally not described as the latest rel
 
 ## Sources
 
-[11] https://raw.githubusercontent.com/langfuse/langfuse/v4.36.1/docker-compose.yml
-[13] https://langfuse.com/integrations/native/opentelemetry
-[14] https://langfuse.com/self-hosting/deployment/docker-compose
-[15] https://arize.com/docs/phoenix/self-hosting/deployment-options/docker
-[16] https://docs.litellm.ai/docs/proxy/deploy
-[20] https://raw.githubusercontent.com/Arize-ai/phoenix/arize-phoenix-v20.12.0/src/phoenix/config.py
-[22] https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-releases/v0.160.0/distributions/otelcol/manifest.yaml
-[23] https://raw.githubusercontent.com/BerriAI/litellm/18243cd7af4c3325165ba68b21379e2719e051c7/pyproject.toml
-[25] https://raw.githubusercontent.com/langfuse/langfuse/v4.36.1/LICENSE
-[26] https://raw.githubusercontent.com/Arize-ai/phoenix/arize-phoenix-v20.12.0/LICENSE
-[32] https://raw.githubusercontent.com/BerriAI/litellm/v1.101.0/LICENSE
+[11] <https://raw.githubusercontent.com/langfuse/langfuse/v4.36.1/docker-compose.yml>
+[13] <https://langfuse.com/integrations/native/opentelemetry>
+[14] <https://langfuse.com/self-hosting/deployment/docker-compose>
+[15] <https://arize.com/docs/phoenix/self-hosting/deployment-options/docker>
+[16] <https://docs.litellm.ai/docs/proxy/deploy>
+[20] <https://raw.githubusercontent.com/Arize-ai/phoenix/arize-phoenix-v20.12.0/src/phoenix/config.py>
+[22] <https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-releases/v0.160.0/distributions/otelcol/manifest.yaml>
+[23] <https://raw.githubusercontent.com/BerriAI/litellm/18243cd7af4c3325165ba68b21379e2719e051c7/pyproject.toml>
+[25] <https://raw.githubusercontent.com/langfuse/langfuse/v4.36.1/LICENSE>
+[26] <https://raw.githubusercontent.com/Arize-ai/phoenix/arize-phoenix-v20.12.0/LICENSE>
+[32] <https://raw.githubusercontent.com/BerriAI/litellm/v1.101.0/LICENSE>
