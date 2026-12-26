@@ -261,6 +261,11 @@ def execute_run(prompt: str, documents: list[dict], *, mode="local", engine="pyd
     return result
 
 
+def retrieve_documents(prompt, documents, top_k):
+    """Public wrapper used by benchmarks and tooling to inspect retrieved context."""
+    return _retrieve(prompt, documents, top_k)
+
+
 def _input_error(prompt, documents, mode, engine, top_k, reference) -> str | None:
     if mode not in ("local", "live") or engine not in ("pydantic-ai", "instructor", "ollama"):
         return "Unsupported execution mode or engine."

@@ -14,6 +14,20 @@ unreachable endpoint, URL validation, discovery, live-mode rejection, and simula
 Not included: side-by-side comparison, automatic model selection or download, and GPU scheduling.
 Those remain documented limits in `docs/LOCAL-MODEL.md`.
 
+## Evaluation and benchmarking — 2026-12-26
+
+Added a versioned dataset harness with deterministic metrics for structured output, citation
+validity/coverage, context precision/recall, instruction adherence and a reference-overlap proxy.
+Faithfulness and answer relevance are `not_run` without an explicit judge, and reports say so.
+The CLI validates datasets, runs simulation/Ollama/live engines, writes JSON and Markdown reports,
+and compares aggregate means with a baseline (exit 3 beyond threshold). `bench/datasets/
+financial-research-mini.json` is a synthetic three-case smoke set. Eleven tests cover provenance,
+retrieval, structure, instruction checks, not-run semantics, executor failures, baseline regressions
+and the CLI. Cost totals remain null unless an executor supplies cost.
+
+Not included: a CLI judge, bundled cost pricing, and any claim that the smoke set measures model
+quality.
+
 ## Current Priority 1 dependency refresh — 2026-12-22 UTC
 
 Local dependency maintenance at base `d2755241`; no commits, pushes, live data

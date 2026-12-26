@@ -1,0 +1,47 @@
+{
+  "name": "financial-research-mini",
+  "version": 1,
+  "description": "Synthetic three-case smoke benchmark for citation, retrieval and instruction metrics. Not a finance-advice or general-quality benchmark.",
+  "cases": [
+    {
+      "id": "crisis-causes",
+      "prompt": "What contributed to the 2008 financial crisis?",
+      "documents": [
+        {"id": "d1", "title": "Subprime lending", "content": "Subprime mortgages were loans to borrowers with weak credit profiles and were central to the pre-2008 housing boom."},
+        {"id": "d2", "title": "Securitization", "content": "Securitization packaged mortgages into securities that were sold to investors, spreading housing risk widely."},
+        {"id": "d3", "title": "Leverage", "content": "High leverage amplified losses when asset prices fell and collateral values declined."}
+      ],
+      "reference": "Subprime lending, securitization and high leverage contributed to the 2008 financial crisis.",
+      "relevant_ids": ["d1", "d2", "d3"],
+      "required_citation_ids": ["d1"],
+      "must_include": ["subprime"],
+      "must_not_include": []
+    },
+    {
+      "id": "leverage-losses",
+      "prompt": "Why can leverage amplify losses?",
+      "documents": [
+        {"id": "d4", "title": "Leverage", "content": "Leverage means borrowing to increase exposure, so a given percentage loss applies to a larger equity base."},
+        {"id": "d5", "title": "Liquidation", "content": "Forced selling during stress can push prices lower and create a feedback loop."}
+      ],
+      "reference": "Leverage amplifies losses because borrowing increases exposure relative to equity, and forced selling can deepen price declines.",
+      "relevant_ids": ["d4"],
+      "required_citation_ids": ["d4"],
+      "must_include": ["leverage"],
+      "must_not_include": []
+    },
+    {
+      "id": "liquidity-risk",
+      "prompt": "What is liquidity risk?",
+      "documents": [
+        {"id": "d6", "title": "Liquidity risk", "content": "Liquidity risk is the risk that an asset cannot be sold quickly without a material price concession."},
+        {"id": "d7", "title": "Market stress", "content": "During market stress, bid-ask spreads can widen and liquid assets may become hard to trade."}
+      ],
+      "reference": "Liquidity risk is the risk of not being able to sell an asset quickly without a material price concession.",
+      "relevant_ids": ["d6"],
+      "required_citation_ids": ["d6"],
+      "must_include": ["liquidity"],
+      "must_not_include": []
+    }
+  ]
+}
