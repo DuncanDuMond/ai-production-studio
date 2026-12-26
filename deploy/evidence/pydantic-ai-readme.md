@@ -1,3 +1,6 @@
+# Pydantic AI
+
+<!-- markdownlint-disable MD033 -->
 <div align="center">
   <a href="https://pydantic.dev/docs/ai/">
     <picture>
@@ -20,6 +23,7 @@
 <p align="center">
   Agents, realtime voice, image generation, embeddings. Every model, every interface, typed end to end.
 </p>
+<!-- markdownlint-enable MD033 -->
 
 ---
 
