@@ -112,3 +112,4 @@ use the explicit engine/model fixtures and do not call a paid provider.
   `tests/test_agents.py` and `tests/test_agents_api.py`.
 - Full suite: 228 passed, 2 skipped, 47 subtests passed, including seven new
   agent registry/API tests; run results are recorded in `docs/UPDATE.md`.
+  
