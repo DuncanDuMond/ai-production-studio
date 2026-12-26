@@ -154,3 +154,4 @@ runs and knowledge searches share state.
 - Tests cover chunking/offsets, versions, duplicates, extraction, directory/vault/repository
   ingestion, CLI/API behavior and engine citation compatibility. Current full suite: 221 passed,
   2 opt-in skips, 47 subtests.
+  
