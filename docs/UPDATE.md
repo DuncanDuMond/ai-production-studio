@@ -171,7 +171,7 @@ packages, and removed one. These counts compare package names present in both
 multi-version entries; removed packages are counted separately, not as upgrades.
 
 | Package | Before | Updated |
-|---|---|---|
+| --- | --- | --- |
 | FastAPI | 0.141.1 | 0.142.2 |
 | Uvicorn | 0.53.0 | 0.54.0 |
 | LiteLLM | 1.101.0 | 1.103.1 |
