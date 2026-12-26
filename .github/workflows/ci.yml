@@ -2,6 +2,10 @@ name: CI
 on:
   push:
   pull_request:
+  # Run the same full regression and unsuppressed audit gates weekly (UTC).
+  # GitHub schedules use the default branch and may be delayed by runner load.
+  schedule:
+    - cron: "23 6 * * 2"
 permissions:
   contents: read
 jobs:

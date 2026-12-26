@@ -2,19 +2,21 @@
 
 ## Release status and hard limits
 
-**Docker is now available, and the locked Studio image was built successfully.**
-The maintenance update also exercises isolated container verification; see
-[UPDATE.md](UPDATE.md) for the current executed evidence. YAML parsing, deployment
+**Earlier Docker image-build and isolated container verification evidence is historical.**
+The current refreshed lock has not been container-tested; earlier runtime results do not
+validate it. See [UPDATE.md](UPDATE.md) for current executed evidence and its limits. YAML parsing, deployment
 policy tests, the official Compose JSON Schema, and upstream/registry metadata
 retrieval remain separate from runtime evidence. Full Langfuse/Phoenix startup,
 migrations and real provider calls are not covered by the Studio smoke test.
 The GitHub Actions workflow is supplied, not represented as an executed CI run.
 
-There are unresolved dependency advisories for `diskcache 5.6.3` (CVE-2025-69872)
-and `ragas 0.4.3` (CVE-2026-6587); see [SECURITY.md](SECURITY.md) and the coordinator's
-`dependency-audit.json`. No patched versions were listed in that audit. The CI audit
-step has no advisory ignore list or `continue-on-error`; it is expected to fail while
-these findings remain. Passing static deployment checks does **not** make this production-clean.
+The refresh resolves the Ragas and DiskCache findings with `ragas 0.4.4` and
+`diskcache 5.6.4`. The actual unsuppressed `dependency-audit.json` still reports
+`pillow 13.0.0` CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), with no patched release
+listed; see [SECURITY.md](SECURITY.md). This remains a blocking release finding.
+The CI audit step has no advisory ignore list or `continue-on-error`; it is expected
+to fail while this finding remains. Passing static deployment checks does **not**
+make this production-clean.
 
 This is a single-operator, single-host reference. It has no HA, remote TLS, SSO gateway,
 distributed rate limiter or tested disaster recovery. All published ports bind `127.0.0.1`.
@@ -269,8 +271,10 @@ image and its required writable paths before tightening its runtime user.
 
 ## Persistence, upgrades and operations
 
-- Studio: `studio_data` contains plaintext SQLite, prompts, documents and history. Use
-  SQLite's backup API or stop the app before copying the database/WAL pair; test restoration.
+- Studio: `studio_data` contains plaintext SQLite, prompts, documents and history. See
+  [DATABASE-MAINTENANCE.md](DATABASE-MAINTENANCE.md) for WAL-aware SQLite backup,
+  validated restore to a new path without overwrites, and preview-first retention
+  requiring explicit apply. Synthetic local verification is not a production disaster-recovery drill.
 - Phoenix: preserve its data volume and secret. Review migrations on every image upgrade.
 - Langfuse: back up PostgreSQL, ClickHouse and MinIO consistently, retain Redis AOF where
   appropriate, and securely retain encryption/salt/bootstrap material. A database-only
@@ -307,7 +311,10 @@ all seven Compose files without Docker.
 CI pins action commits, installs locked dependencies with pinned uv, disables DeepEval's
 automatic pytest plugin loading, runs pytest/ruff/the offline validator, and runs
 `docker compose ... config --quiet` using ephemeral generated local credentials and
-nonfunctional CI-only provider placeholders. It never builds images or starts services.
+nonfunctional CI-only provider placeholders. Push, pull-request and weekly scheduled
+runs include the same image build and isolated Studio/container and Collector smoke
+checks alongside security and regression gates. This configured automation is not
+evidence that hosted CI or the current refreshed lock's container checks have run.
 The final unsuppressed `pip-audit` step is a release gate; see the known blockers above.
 
 ## Upstream provenance and licenses

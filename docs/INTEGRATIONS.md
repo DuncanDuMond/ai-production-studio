@@ -1,28 +1,28 @@
 # Integration implementation and evidence
 
-## Resolved Ragas compatibility pin
+## Current Ragas compatibility — 2026-12-22 UTC
 
-Ragas `0.4.3` imports `langchain_community.chat_models.vertexai`. That module
-is absent from `langchain-community==0.4.2`, so the application explicitly pins
-`langchain-community==0.4.1`, whose public wheel contains the module and permits
-the installed LangChain Core 1.x line. After resolving the lock and environment,
-the real Ragas reference-metric test passes. Keep this compatibility pin until
-Ragas removes the obsolete import or the dependency relationship is revalidated.
+Ragas 0.4.4 makes both dedicated and legacy VertexAI imports optional in
+`ragas/llms/base.py`. The obsolete Community 0.4.1 pin is replaced with
+`langchain-community>=0.4.2,<0.5`; the lock selects 0.4.2. Ragas requires
+`diskcache>=5.6.3`, so a uv constraint raises that floor to patched 5.6.4.
+The actual public distribution metadata and installed Ragas source were inspected;
+the real string metric and all engine tests are rechecked after resolution.
 
 ## Ten integrations (installed distribution metadata, not health checks)
 
 | ID | Distribution / locked version | Actual role in this application |
 |---|---|---|
-| `otel` | `opentelemetry-sdk` 1.45.0 | Private manual spans; exporter requires an explicit endpoint and SDK enablement. |
+| `otel` | `opentelemetry-sdk` 1.46.2 | Private manual spans; exporter requires an explicit endpoint and SDK enablement. |
 | `langfuse` | `langfuse` 3.15.0 | Optional Collector destination, not an independently initialized SDK. Service health unknown. |
-| `phoenix` | `arize-phoenix-otel` 0.17.2 | Optional Collector destination, not Phoenix server or a duplicate exporter. Service health unknown. |
-| `ragas` | `ragas` 0.4.3 | Real `StringPresence.ascore(reference=..., response=...)`, no LLM/embeddings. |
+| `phoenix` | `arize-phoenix-otel` 0.17.4 | Optional Collector destination, not Phoenix server or a duplicate exporter. Service health unknown. |
+| `ragas` | `ragas` 0.4.4 | Real `StringPresence.ascore(reference=..., response=...)`, no LLM/embeddings. |
 | `deepeval` | `deepeval` 3.9.9 | Real `ExactMatchMetric.measure(LLMTestCase(...))`, no LLM. |
 | `guardrails` | `guardrails-ai` 0.11.0 | Real `Guard(output_schema=...).parse(..., num_reasks=0)` plus application provenance checks. |
-| `pydantic-ai` | `pydantic-ai-slim[openai]` 1.107.7 | Patched 1.x compatibility line; real local TestModel and opt-in live proxy execution. |
-| `instructor` | `instructor` 1.17.0 | Live `from_openai(..., mode=TOOLS)` through the same proxy; not used to pretend to generate offline. |
-| `litellm` | `litellm` 1.103.1 | OpenAI-compatible proxy boundary. The app intentionally does not import the router SDK or spin up a proxy. |
-| `haystack` | `haystack-ai` 2.31.0 | Real InMemoryDocumentStore and InMemoryBM25Retriever, no embeddings/model downloads. |
+| `pydantic-ai` | `pydantic-ai-slim[openai]` 1.107.12 | Patched 1.x compatibility line; real local TestModel and opt-in live proxy execution. |
+| `instructor` | `instructor` 1.18.0 | Live `from_openai(..., mode=TOOLS)` through the same proxy; not used to pretend to generate offline. |
+| `litellm` | `litellm` 1.114.2 | OpenAI-compatible proxy boundary. The app intentionally does not import the router SDK or spin up a proxy. |
+| `haystack` | `haystack-ai` 2.31.1 | Real InMemoryDocumentStore and InMemoryBM25Retriever, no embeddings/model downloads. |
 
 The catalog gets versions from `importlib.metadata.version`, not this table.
 `available` means installed local capability, **not a successful service connection**.
@@ -105,8 +105,9 @@ disable flag is true, and invalid/non-recording spans expose no trace ID. Generi
 OTEL endpoint variables alone do not enable export. Configuration is read on first
 provider use; restart after changing it. Langfuse/Phoenix SDKs are not initialized: one Collector
 receives the traces and its explicitly configured exporters route them to the
-backends. The smoke run used the pinned Collector with an isolated debug destination and
-verified actual trace arrival without submitted content. This does **not** verify
+backends. The historical smoke run used the pinned Collector with an isolated debug
+destination and verified actual trace arrival without submitted content; it does not
+validate the refreshed dependency lock. This does **not** verify
 Langfuse/Phoenix backend ingestion, credentials or UI rendering; those remain
 operator gates. See [UPDATE.md](UPDATE.md) for maintenance evidence.
 
@@ -117,16 +118,14 @@ auto-instrumentation that captures raw SDK calls.
 
 ## Security release caveats
 
-The coordinator's dependency audit reports **unresolved advisories**, not a clean
-release audit: `ragas==0.4.3` CVE-2026-6587 (multimodal metric URL/SSRF path) and
-`diskcache==5.6.3` CVE-2025-69872 (unsafe pickle when attackers can write caches).
-This engine only calls the deterministic Ragas string metric; it never invokes
-multimodal metrics or fetches URLs from input. DeepEval's evaluate/cache machinery
-is not used: it calls the deterministic metric directly, disables Confident
-logging, and uses read-only SDK filesystem mode. These restrictions are
-mitigations, **not upstream fixes or a claim the advisories are resolved**.
-Never share application/cache directories with untrusted users. Re-audit and
-review fixed versions before broader deployment.
+Ragas 0.4.4 and DiskCache 5.6.4 resolve their previous findings. The current
+unsuppressed audit still reports Pillow 13.0.0 CVE-2026-137940, with no patched
+release listed; see [SECURITY.md](SECURITY.md). Pillow is a required Ragas dependency.
+The engine uses text-only deterministic metrics, not ImageMath or multimodal
+URL/file processing. DeepEval's evaluate/cache machinery is not used; the app
+calls its deterministic metric directly, disables Confident logging, and uses
+read-only SDK filesystem mode. Usage boundaries are not upstream fixes or a clean
+audit. Never share application/cache directories with untrusted users.
 
 ## Upstream API references actually inspected
 
@@ -142,17 +141,17 @@ upstream repositories' raw documentation/source, not guessed APIs:
 - LiteLLM proxy/OpenAI-client boundary: <https://raw.githubusercontent.com/BerriAI/litellm/main/README.md>
 - Langfuse OpenTelemetry architecture: <https://raw.githubusercontent.com/langfuse/langfuse-python/main/README.md> (main documents a later SDK; this app does not initialize either SDK version).
 - Guardrails Guard API: <https://raw.githubusercontent.com/guardrails-ai/guardrails/main/guardrails/guard.py>
-- Ragas string metrics: <https://raw.githubusercontent.com/vibrantlabsai/ragas/main/src/ragas/metrics/_string.py>; the installed 0.4.3 wheel's public `ragas.metrics.collections.StringPresence` is used, not the deprecated sample API.
+- Ragas string metrics: <https://raw.githubusercontent.com/vibrantlabsai/ragas/main/src/ragas/metrics/_string.py>; the installed 0.4.4 wheel's public `ragas.metrics.collections.StringPresence` is used, not the deprecated sample API.
 - DeepEval exact-match source: <https://raw.githubusercontent.com/confident-ai/deepeval/main/deepeval/metrics/exact_match/exact_match.py>; verified against the public 3.9.9 wheel.
 - OTEL example: <https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/docs/examples/basic_tracer/README.rst>
 - Phoenix lightweight tracing package: <https://raw.githubusercontent.com/Arize-ai/phoenix/main/packages/phoenix-otel/README.md>
-- Distribution compatibility metadata/wheels: <https://pypi.org/pypi/ragas/0.4.3/json>, <https://pypi.org/pypi/deepeval/3.9.9/json>, <https://pypi.org/pypi/guardrails-ai/0.11.0/json>, <https://pypi.org/pypi/langchain-community/0.4.1/json>.
+- Distribution compatibility metadata/wheels: <https://pypi.org/pypi/ragas/0.4.4/json>, <https://pypi.org/pypi/diskcache/5.6.4/json>, <https://pypi.org/pypi/deepeval/3.9.9/json>, <https://pypi.org/pypi/guardrails-ai/0.11.0/json>, <https://pypi.org/pypi/langchain-community/0.4.2/json>.
 
 Compatibility lessons: repository main is not the installed version. Haystack
 2.31.0 does not support the later `shared=False` argument, so this application
 reuses a locked, emptied index to avoid per-run global-store growth and data
 mixing. Pydantic AI 2.31.1 no longer accepts `instrument` in Agent's constructor;
-the public property is set instead. Ragas' transitive imports need an explicit
+the public property is set instead. Ragas 0.4.4 removes the need for the old VertexAI
 compatibility pin. Never patch fake modules into `sys.modules` to make a required
 integration look available.
 
@@ -178,7 +177,10 @@ provider-generated answers or evidence that a deployed LiteLLM proxy works.
 No provider keys, paid requests, Docker services, external trace backends, or
 remote deployments were used.
 
-### Executed evidence after compatibility resolution
+### Historical executed evidence after original compatibility resolution
+
+These results predate the current lock; current dependency-task evidence is in
+[UPDATE.md](UPDATE.md). They are not re-execution claims for this refresh.
 
 - `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --frozen pytest -q tests deploy`:
   **41 passed, 1 skipped, 44 subtests passed**. The skipped case is the opt-in

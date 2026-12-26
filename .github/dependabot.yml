@@ -1,0 +1,19 @@
+version: 2
+# Native uv support (pyproject.toml + uv.lock), verified in GitHub's ecosystem reference:
+# https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories
+# Proposals only: updates still require review and all existing CI gates.
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:17" # UTC
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:17" # UTC
+    open-pull-requests-limit: 5
