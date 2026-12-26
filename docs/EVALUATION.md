@@ -104,3 +104,4 @@ change is a comparison error, not evidence of improvement.
 - Cost efficiency is reported only when cost data exists; no price list is bundled.
 - Results are specific to the dataset, model, prompt set, retrieval configuration and run date; they
   are not general claims or benchmarks for other models.
+  
