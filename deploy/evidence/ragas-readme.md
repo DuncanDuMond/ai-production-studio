@@ -1,46 +1,15 @@
-<h1 align="center">
-  <img style="vertical-align:middle" height="200"
-  src="https://raw.githubusercontent.com/vibrantlabsai/ragas/main/docs/_static/imgs/logo.png">
-</h1>
-<p align="center">
-  <i>Supercharge Your LLM Application Evaluations 🚀</i>
-</p>
+# Ragas
 
-<p align="center">
-    <a href="https://github.com/vibrantlabsai/ragas/releases">
-        <img alt="Latest release" src="https://img.shields.io/github/release/vibrantlabsai/ragas.svg">
-    </a>
-    <a href="https://www.python.org/">
-        <img alt="Made with Python" src="https://img.shields.io/badge/Made%20with-Python-1f425f.svg?color=purple">
-    </a>
-    <a href="https://github.com/vibrantlabsai/ragas/blob/master/LICENSE">
-        <img alt="License Apache-2.0" src="https://img.shields.io/github/license/vibrantlabsai/ragas.svg?color=green">
-    </a>
-    <a href="https://pypi.org/project/ragas/">
-        <img alt="Ragas Downloads per month" src="https://static.pepy.tech/badge/ragas/month">
-    </a>
-    <a href="https://discord.gg/5djav8GGNZ">
-        <img alt="Join Ragas community on Discord" src="https://img.shields.io/discord/1119637219561451644">
-    </a>
-    <a target="_blank" href="https://deepwiki.com/vibrantlabsai/ragas">
-      <img 
-        src="https://devin.ai/assets/deepwiki-badge.png" 
-        alt="Ask DeepWiki.com" 
-        height="20" 
-      />
-    </a>
-</p>
+Supercharge Your LLM Application Evaluations 🚀
 
-<h4 align="center">
-    <p>
-        <a href="https://docs.ragas.io/">Documentation</a> |
-        <a href="#fire-quickstart">Quick start</a> |
-        <a href="https://discord.gg/5djav8GGNZ">Join Discord</a> |
-        <a href="https://blog.ragas.io/">Blog</a> |
-        <a href="https://newsletter.ragas.io/">NewsLetter</a> |
-        <a href="https://www.ragas.io/careers">Careers</a>
-    <p>
-</h4>
+[![Latest release](https://img.shields.io/github/release/vibrantlabsai/ragas.svg)](https://github.com/vibrantlabsai/ragas/releases)
+[![Made with Python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg?color=purple)](https://www.python.org/)
+[![License Apache-2.0](https://img.shields.io/github/license/vibrantlabsai/ragas.svg?color=green)](https://github.com/vibrantlabsai/ragas/blob/master/LICENSE)
+[![Ragas Downloads per month](https://static.pepy.tech/badge/ragas/month)](https://pypi.org/project/ragas/)
+[![Join Ragas community on Discord](https://img.shields.io/discord/1119637219561451644)](https://discord.gg/5djav8GGNZ)
+[![Ask DeepWiki.com](https://devin.ai/assets/deepwiki-badge.png)](https://deepwiki.com/vibrantlabsai/ragas)
+
+## [Documentation](https://docs.ragas.io/) | [Quick start](#fire-quickstart) | [Join Discord](https://discord.gg/5djav8GGNZ) | [Blog](https://blog.ragas.io/) | [NewsLetter](https://newsletter.ragas.io/) | [Careers](https://www.ragas.io/careers)
 
 Objective metrics, intelligent test generation, and data-driven insights for LLM apps
 
@@ -48,7 +17,7 @@ Ragas is your ultimate toolkit for evaluating and optimizing Large Language Mode
 Don't have a test dataset ready? We also do production-aligned test set generation.
 
 > [!NOTE]
-> Need help setting up Evals for your AI application? We'd love to help! We are conducting Office Hours every week. You can sign up [here](https://cal.com/team/vibrantlabs/office-hours).
+> Need help setting up Evals for your AI application? We'd love to help! We are conducting Office Hours every week. You can [sign up for Office Hours](https://cal.com/team/vibrantlabs/office-hours).
 
 ## Key Features
 
@@ -89,9 +58,14 @@ ragas quickstart rag_eval -o ./my-project
 ```
 
 Available templates:
+
 - `rag_eval` - Evaluate RAG systems
+- - `rag_eval` - Evaluate RAG systems
 
 Coming Soon:
+
+<!-- cspell:ignore evals -->
+
 - `agent_evals` - Evaluate AI agents
 - `benchmark_llm` - Benchmark and compare LLMs
 - `prompt_evals` - Evaluate prompt variations
@@ -181,7 +155,7 @@ To opt-out, set the `RAGAS_DO_NOT_TRACK` environment variable to `true`.
 
 ### Cite Us
 
-```
+```bibtex
 @misc{ragas2024,
   author       = {VibrantLabs},
   title        = {Ragas: Supercharge Your LLM Application Evaluations},
