@@ -12,7 +12,7 @@ the real string metric and all engine tests are rechecked after resolution.
 ## Ten integrations (installed distribution metadata, not health checks)
 
 | ID | Distribution / locked version | Actual role in this application |
-|---|---|---|
+| --- | --- | --- |
 | `otel` | `opentelemetry-sdk` 1.46.2 | Private manual spans; exporter requires an explicit endpoint and SDK enablement. |
 | `langfuse` | `langfuse` 3.15.0 | Optional Collector destination, not an independently initialized SDK. Service health unknown. |
 | `phoenix` | `arize-phoenix-otel` 0.17.4 | Optional Collector destination, not Phoenix server or a duplicate exporter. Service health unknown. |
