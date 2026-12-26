@@ -44,7 +44,7 @@
 
 ---
 
-# <img src="https://opentelemetry.io/img/logos/opentelemetry-logo-nav.png" alt="OpenTelemetry Icon" width="45" height=""> OpenTelemetry Collector
+# ![OpenTelemetry Icon](https://opentelemetry.io/img/logos/opentelemetry-logo-nav.png) OpenTelemetry Collector
 
 The OpenTelemetry Collector offers a vendor-agnostic implementation on how to
 receive, process and export telemetry data. In addition, it removes the need
@@ -216,8 +216,6 @@ For more information about the triager role, see the [community repository](http
 
 For more information about the emeritus role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#emeritus-maintainerapprovertriager).
 
-### Thanks to all of our contributors!
+### Thanks to all of our contributors
 
-<a href="https://github.com/open-telemetry/opentelemetry-collector/graphs/contributors">
-  <img alt="Repo contributors" src="https://contrib.rocks/image?repo=open-telemetry/opentelemetry-collector" />
-</a>
+[![Repo contributors](https://contrib.rocks/image?repo=open-telemetry/opentelemetry-collector)](https://github.com/open-telemetry/opentelemetry-collector/graphs/contributors)
