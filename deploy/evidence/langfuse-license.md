@@ -1,3 +1,5 @@
+# Langfuse License
+
 Copyright (c) 2023-2026 ClickHouse, Inc.
 
 Portions of this software are licensed as follows:
