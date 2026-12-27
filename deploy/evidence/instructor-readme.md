@@ -45,13 +45,7 @@ Getting structured data from LLMs is hard. You need to:
 
 **Instructor handles all of this with one simple interface:**
 
-<table>
-<tr>
-<td><b>Without Instructor</b></td>
-<td><b>With Instructor</b></td>
-</tr>
-<tr>
-<td>
+### Without Instructor
 
 ```python
 response = openai.chat.completions.create(
@@ -84,8 +78,7 @@ if "name" not in user_data:
     pass
 ```
 
-</td>
-<td>
+### With Instructor
 
 ```python
 client = instructor.from_provider("openai/gpt-5.4-mini")
@@ -98,10 +91,6 @@ user = client.chat.completions.create(
 # That's it! user is validated and typed
 ```
 
-</td>
-</tr>
-</table>
-
 ## Install in seconds
 
 ```bash
@@ -109,6 +98,7 @@ pip install instructor
 ```
 
 Or with your package manager:
+
 ```bash
 uv add instructor
 poetry add instructor
@@ -291,6 +281,4 @@ MIT License - see [LICENSE](https://github.com/567-labs/instructor/blob/main/LIC
 
 ---
 
-<p align="center">
-Built by the Instructor community. Special thanks to <a href="https://twitter.com/jxnlco">Jason Liu</a> and all <a href="https://github.com/567-labs/instructor/graphs/contributors">contributors</a>.
-</p>
+Built by the Instructor community. Special thanks to [Jason Liu](https://twitter.com/jxnlco) and all [contributors](https://github.com/567-labs/instructor/graphs/contributors).
