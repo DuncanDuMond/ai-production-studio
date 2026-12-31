@@ -308,9 +308,9 @@ def exercise(docker, options, report, config, token):
                 and run["output"]["citations"] == [{"id": doc["id"], "title": doc["title"], "content": document}],
                 "local generation/retrieval/provenance mismatch")
         require({step["framework"] for step in run["steps"]} ==
-                {"haystack", "pydantic-ai", "guardrails", "ragas", "deepeval"}, "framework stages missing")
+                {"haystack", "pydantic-ai", "guardrails", "native", "deepeval"}, "framework stages missing")
         metrics = {metric["framework"]: metric for metric in run["evaluations"]}
-        require(set(metrics) == {"ragas", "deepeval"} and all(
+        require(set(metrics) == {"native", "deepeval"} and all(
             metric["score"] == score and metric["passed"] is (score == 1.0) for metric in metrics.values()
         ), "reference metrics mismatch")
         trace = run["trace_id"]
