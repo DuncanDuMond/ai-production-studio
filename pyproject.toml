@@ -14,7 +14,6 @@ dependencies = [
   "litellm>=1.60,<2",
   "guardrails-ai>=0.6,<1",
   "haystack-ai>=2.10,<3",
-  "ragas>=0.4.4,<1",
   # Ragas 0.4.4 tolerates removed optional VertexAI imports in community 0.4.2.
   "langchain-community>=0.4.2,<0.5",
   "deepeval>=3,<4",

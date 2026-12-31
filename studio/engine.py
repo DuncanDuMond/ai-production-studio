@@ -23,7 +23,7 @@ _INTEGRATIONS = (
     ("otel", "OpenTelemetry Collector", "opentelemetry-sdk", "open-telemetry/opentelemetry-collector", "Collector pipeline + Python tracing SDK"),
     ("langfuse", "Langfuse", "langfuse", "langfuse/langfuse", "Collector trace destination"),
     ("phoenix", "Arize Phoenix", "arize-phoenix-otel", "Arize-ai/phoenix", "Collector trace destination"),
-    ("ragas", "Ragas", "ragas", "vibrantlabsai/ragas", "Deterministic string evaluation"),
+    ("native", "Native metric", "studio.engine", "internal", "Deterministic string evaluation"),
     ("deepeval", "DeepEval", "deepeval", "confident-ai/deepeval", "Deterministic exact-match evaluation"),
     ("guardrails", "Guardrails AI", "guardrails-ai", "guardrails-ai/guardrails", "JSON schema validation"),
     ("pydantic-ai", "Pydantic AI", "pydantic-ai-slim", "pydantic/pydantic-ai", "Typed agent execution"),
@@ -466,10 +466,8 @@ def _execute_pipeline(prompt: str, documents: list[dict], *, mode, engine, top_k
 
 
 def _evaluate(prompt: str, answer: str, reference: str, steps: list[dict]) -> list[dict]:
-    import asyncio
-
     evaluations = []
-    for framework, name in [("ragas", "string_presence"), ("deepeval", "exact_match")]:
+    for framework, name in [("native", "string_presence"), ("deepeval", "exact_match")]:
         if not reference:
             detail = "Skipped: no reference supplied. No quality score inferred."
             evaluations.append({"name": name, "framework": framework, "score": None,
@@ -478,10 +476,8 @@ def _evaluate(prompt: str, answer: str, reference: str, steps: list[dict]) -> li
                           "detail": detail, "duration_ms": 0.0})
             continue
         with _stage(steps, name, framework) as step:
-            if framework == "ragas":
-                from ragas.metrics.collections import StringPresence
-
-                value = asyncio.run(StringPresence().ascore(reference=reference, response=answer)).value
+            if framework == "native":
+                value = float(reference in answer)
                 detail = "Case-sensitive reference substring match; not semantic correctness."
             else:
                 from deepeval.metrics import ExactMatchMetric

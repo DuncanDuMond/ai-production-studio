@@ -163,7 +163,7 @@ def test_ui_and_integration_catalog_are_served(client):
         "otel",
         "langfuse",
         "phoenix",
-        "ragas",
+        "native",
         "deepeval",
         "guardrails",
         "pydantic-ai",

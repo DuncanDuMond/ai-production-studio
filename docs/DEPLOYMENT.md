@@ -10,12 +10,13 @@ retrieval remain separate from runtime evidence. Full Langfuse/Phoenix startup,
 migrations and real provider calls are not covered by the Studio smoke test.
 The GitHub Actions workflow is supplied, not represented as an executed CI run.
 
-The refresh resolves the Ragas and DiskCache findings with `ragas 0.4.4` and
-`diskcache 5.6.4`. The actual unsuppressed `dependency-audit.json` still reports
-`pillow 13.0.0` CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), with no patched release
-listed; see [SECURITY.md](SECURITY.md). This remains a blocking release finding.
-The CI audit step has no advisory ignore list or `continue-on-error`; it is expected
-to fail while this finding remains. Passing static deployment checks does **not**
+Ragas 0.4.4 was the only dependency pulling in Pillow 13.0.0, which carries
+CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) with no patched release listed. The app's
+Ragas use was a case-sensitive reference-substring check, so the dependency was
+removed and a deterministic native metric replaced it; the unsuppressed audit now
+reports no known vulnerabilities. This is a dependency/framework change, not an
+advisory ignore. See [SECURITY.md](SECURITY.md) for the residual-policy statement.
+The CI audit step has no advisory ignore list or `continue-on-error`. Passing static deployment checks does **not**
 make this production-clean.
 
 This is a single-operator, single-host reference. It has no HA, remote TLS, SSO gateway,

@@ -40,7 +40,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(next(item for item in catalog if item['id'] == 'otel')['repo'],
                          'https://github.com/open-telemetry/opentelemetry-collector')
         self.assertEqual({item["id"] for item in catalog}, {
-            "otel", "langfuse", "phoenix", "ragas", "deepeval", "guardrails",
+            "otel", "langfuse", "phoenix", "native", "deepeval", "guardrails",
             "pydantic-ai", "instructor", "litellm", "haystack",
         })
         for item in catalog:
@@ -93,7 +93,7 @@ class EngineTests(unittest.TestCase):
             self.assertGreaterEqual(step["duration_ms"], 0)
         self.assertIsNone(result["error"])
 
-    def test_reference_metrics_execute_real_ragas_and_deepeval(self):
+    def test_reference_metrics_execute_real_native_and_deepeval(self):
         from studio.engine import execute_run
 
         docs = [{"id": "s", "title": "Saturn", "content": "Saturn has icy rings."}]
@@ -102,7 +102,7 @@ class EngineTests(unittest.TestCase):
             with self.subTest(reference=reference):
                 result = execute_run("Saturn", docs, reference=reference)
                 self.assertEqual(len(result["evaluations"]), 2, result)
-                self.assertEqual({e["framework"] for e in result["evaluations"]}, {"ragas", "deepeval"})
+                self.assertEqual({e["framework"] for e in result["evaluations"]}, {"native", "deepeval"})
                 for metric in result["evaluations"]:
                     self.assertEqual(metric["score"], expected_score)
                     self.assertEqual(metric["threshold"], 1.0)
@@ -289,7 +289,7 @@ class EngineTests(unittest.TestCase):
             self.assertIsNone(metric["score"])
             self.assertIsNone(metric["passed"])
             self.assertIn("reference", metric["detail"].lower())
-        self.assertEqual({s["framework"] for s in result["steps"] if s["status"] == "skipped"}, {"ragas", "deepeval"})
+        self.assertEqual({s["framework"] for s in result["steps"] if s["status"] == "skipped"}, {"native", "deepeval"})
 
     def test_invalid_inputs_and_unsupported_modes_fail_closed(self):
         from studio.engine import execute_run

@@ -1,6 +1,9 @@
 # Integration implementation and evidence
 
-## Current Ragas compatibility — 2026-12-22 UTC
+## Evaluation metric implementation
+
+The deterministic reference check is a built-in `studio.engine` metric. It is a
+case-sensitive substring check, with no LLM, embeddings or external dependency.
 
 Ragas 0.4.4 makes both dedicated and legacy VertexAI imports optional in
 `ragas/llms/base.py`. The obsolete Community 0.4.1 pin is replaced with
@@ -16,7 +19,7 @@ the real string metric and all engine tests are rechecked after resolution.
 | `otel` | `opentelemetry-sdk` 1.46.2 | Private manual spans; exporter requires an explicit endpoint and SDK enablement. |
 | `langfuse` | `langfuse` 3.15.0 | Optional Collector destination, not an independently initialized SDK. Service health unknown. |
 | `phoenix` | `arize-phoenix-otel` 0.17.4 | Optional Collector destination, not Phoenix server or a duplicate exporter. Service health unknown. |
-| `ragas` | `ragas` 0.4.4 | Real `StringPresence.ascore(reference=..., response=...)`, no LLM/embeddings. |
+| `native` | `studio.engine` (built-in) | Deterministic case-sensitive reference-substring check; no LLM, embeddings or external dependency. |
 | `deepeval` | `deepeval` 3.9.9 | Real `ExactMatchMetric.measure(LLMTestCase(...))`, no LLM. |
 | `guardrails` | `guardrails-ai` 0.11.0 | Real `Guard(output_schema=...).parse(..., num_reasks=0)` plus application provenance checks. |
 | `pydantic-ai` | `pydantic-ai-slim[openai]` 1.107.12 | Patched 1.x compatibility line; real local TestModel and opt-in live proxy execution. |
@@ -46,9 +49,9 @@ prompt-injection resistance, toxicity safety, or factual correctness.
 
 Evaluation uses only the caller's supplied reference. Without a reference both
 metrics explicitly have `score=null`, `passed=null`, and skipped steps. There is
-no invented ground truth or default perfect score. Ragas tests case-sensitive
-substring presence; DeepEval compares exact strings after edge whitespace is
-stripped. Their threshold is 1.0. Any supplied-reference metric failure blocks
+no invented ground truth or default perfect score. The native metric tests
+case-sensitive substring presence; DeepEval compares exact strings after edge
+whitespace is stripped. Their threshold is 1.0. Any supplied-reference metric failure blocks
 the run; schema-valid output remains available for inspection. Neither metric
 is a substitute for semantic evaluation. To get a passing local exact-match
 exercise, supply the complete expected fixture string, including the local label.
@@ -118,14 +121,14 @@ auto-instrumentation that captures raw SDK calls.
 
 ## Security release caveats
 
-Ragas 0.4.4 and DiskCache 5.6.4 resolve their previous findings. The current
-unsuppressed audit still reports Pillow 13.0.0 CVE-2026-137940, with no patched
-release listed; see [SECURITY.md](SECURITY.md). Pillow is a required Ragas dependency.
-The engine uses text-only deterministic metrics, not ImageMath or multimodal
-URL/file processing. DeepEval's evaluate/cache machinery is not used; the app
-calls its deterministic metric directly, disables Confident logging, and uses
-read-only SDK filesystem mode. Usage boundaries are not upstream fixes or a clean
-audit. Never share application/cache directories with untrusted users.
+The unsuppressed audit previously reported Pillow 13.0.0 CVE-2026-137940
+(GHSA-rr9w-vmjp-9cg9) through Ragas 0.4.4, with no patched release listed. The
+engine no longer depends on Ragas; the native metric removes that Pillow path and
+the audit reports no known vulnerabilities. This is a dependency removal, not an
+advisory ignore. DeepEval's evaluate/cache machinery is not used; the app calls
+its deterministic metric directly, disables Confident logging, and uses read-only
+SDK filesystem mode. Usage boundaries are not upstream fixes or a clean audit.
+Never share application/cache directories with untrusted users.
 
 ## Upstream API references actually inspected
 
@@ -190,7 +193,7 @@ These results predate the current lock; current dependency-task evidence is in
   all six views, sample/document creation and deletion, inert XSS-shaped text,
   a real local run, evidence tabs, history, JSON export, and a 390 px viewport
   with no runtime exceptions or horizontal overflow.
-- The Ragas/DeepEval reference test passes for matching and nonmatching references.
+- The native/DeepEval reference test passes for matching and nonmatching references.
   Real HTTP persisted runs independently produced score pairs `[1.0, 1.0]` and
   `[0.0, 0.0]`, were read back, and matched exported JSON.
 - `uv run --frozen ruff check .`: **All checks passed**.

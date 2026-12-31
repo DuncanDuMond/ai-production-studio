@@ -28,7 +28,7 @@ Open **http://127.0.0.1:8765**. On Windows you can also run `start.cmd` from thi
 | [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector) | Opt-in OTLP trace pipeline and service fan-out |
 | [Langfuse](https://github.com/langfuse/langfuse) | LLM observability destination; self-host service configuration |
 | [Phoenix](https://github.com/Arize-ai/phoenix) | Trace inspection destination; self-host service configuration |
-| [Ragas](https://github.com/vibrantlabsai/ragas) | Deterministic text evaluation adapter; no vulnerable multimodal URL/file path |
+| Native metric | Deterministic reference-substring evaluation (no external dependency) |
 | [DeepEval](https://github.com/confident-ai/deepeval) | Deterministic evaluation evidence |
 | [Guardrails](https://github.com/guardrails-ai/guardrails) | Structured-output validation |
 | [Pydantic AI](https://github.com/pydantic/pydantic-ai) | Typed agent execution and explicit local TestModel |
