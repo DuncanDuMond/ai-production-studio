@@ -28,7 +28,7 @@ Open **[http://127.0.0.1:8765](http://127.0.0.1:8765)**. On Windows you can also
 | [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector) | Opt-in OTLP trace pipeline and service fan-out |
 | [Langfuse](https://github.com/langfuse/langfuse) | LLM observability destination; self-host service configuration |
 | [Phoenix](https://github.com/Arize-ai/phoenix) | Trace inspection destination; self-host service configuration |
-| [Ragas](https://github.com/vibrantlabsai/ragas) | Deterministic text evaluation adapter; no vulnerable multimodal URL/file path |
+| Native metric | Deterministic reference-substring evaluation (no external dependency) |
 | [DeepEval](https://github.com/confident-ai/deepeval) | Deterministic evaluation evidence |
 | [Guardrails](https://github.com/guardrails-ai/guardrails) | Structured-output validation |
 | [Pydantic AI](https://github.com/pydantic/pydantic-ai) | Typed agent execution and explicit local TestModel |
@@ -70,6 +70,17 @@ On Windows cmd.exe use `set PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` before the pytest 
 - `GET/POST /api/projects/{id}/runs` (history currently returns the newest 200 per workspace)
 - `GET /api/runs/{id}` and `/api/runs/{id}/export`
 - `GET/POST /api/agents`, `/api/agents/{id}`, `/api/agents/{id}/versions`, `/api/agents/{id}/evaluate`, `/api/agents/{id}/runs` and `/api/agent-runs/{id}`
+- `GET /api/artwork/routing`, `POST /api/artwork/preview`, `POST /api/artwork/jobs`, `GET /api/artwork/jobs/{id}`, `GET /api/artwork/jobs/{id}/image`, `GET /api/artwork/usage`
+- `GET /api/library/status`, `GET /api/library/search?query=...&limit=...`
+
+## Esoteric Library and artwork
+
+Opt-in, operator-local integrations. Neither is enabled by default and neither sends data anywhere unless the operator configures it.
+
+- **Esoteric Library** reads a private PDF/text index that stays outside the repository. Set `STUDIO_ESOTERIC_LIBRARY` to the library folder (it must contain `catalog.json`) and optionally `STUDIO_ESOTERIC_LIBRARY_GUIDES` to a comma-separated list of approved guide filenames. Status and search are read-only, bounded by query/result limits, and return page snippets or guide sections with caveats. Missing text indexes, malformed catalogs and unsafe entries are rejected. The vendored reader is in `studio/library.py`; no library content is bundled, indexed or logged.
+- **Artwork** uses a local ComfyUI SDXL checkpoint at `STUDIO_COMFYUI_URL` (default `http://127.0.0.1:8188`) when `STUDIO_IMAGES_ENABLED=true`. OpenAI image generation is an explicit, budgeted fallback: it requires `STUDIO_OPENAI_IMAGE_FALLBACK_ENABLED=true`, `OPENAI_API_KEY`, and monthly/daily/budget settings, and can only be previewed after a matching local job fails. There is no automatic fallback and no paid call without a separate `consent: true` and idempotency key. Jobs are process-local with a small bounded history; artwork images are returned as PNG and usage is a reservation, not an invoice.
+
+See [ARTWORK AND ESOTERIC LIBRARY](docs/ARTWORK-ESOTERIC.md) for endpoint flows, privacy boundaries and limits.
 
 When `STUDIO_API_TOKEN` is set, send `Authorization: Bearer ...` for every API endpoint except health. The interface keeps a token only in current-page memory. `STUDIO_ENV=production` refuses to start without a token of at least 32 characters.
 

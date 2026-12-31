@@ -10,12 +10,19 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from studio import library
 from studio.agents import AgentError, AgentNotFound, AgentStore
+from studio.artwork import ArtworkService
+from studio.artwork import preview as artwork_preview
+from studio.artwork import provider_options as artwork_provider_options
+from studio.artwork import routing_status as artwork_routing
 from studio.knowledge import KnowledgeError, KnowledgeStore
 from studio.models import (
     AgentEvaluateInput,
     AgentInput,
     AgentVersionInput,
+    ArtworkJobInput,
+    ArtworkPreviewInput,
     DocumentInput,
     KnowledgeDocumentInput,
     ProjectInput,
@@ -25,6 +32,12 @@ from studio.models import (
 from studio.security import SecurityMiddleware
 from studio.store import Store, timestamp
 from studio.telemetry import export_enabled
+
+
+def provider_options_for(provider: str, purpose: str) -> dict:
+    from studio.artwork import provider_options
+
+    return provider_options(provider, purpose)
 
 
 def create_app(db_path=None, runner=None, knowledge_db=None, agents_db=None):
@@ -52,6 +65,7 @@ def create_app(db_path=None, runner=None, knowledge_db=None, agents_db=None):
             else os.getenv("STUDIO_AGENTS_DB", "data/agents.db")
         )
     app.state.agents = AgentStore(agents_db)
+    app.state.artwork = ArtworkService()
     app.state.run_slots = threading.BoundedSemaphore(2)
     run_times = deque()
     rate_lock = threading.Lock()
@@ -353,6 +367,84 @@ def create_app(db_path=None, runner=None, knowledge_db=None, agents_db=None):
 
         items = integration_catalog()
         return {"items": items, "total": len(items)}
+
+    @app.get("/api/artwork/routing")
+    def artwork_routes() -> dict:
+        return artwork_routing()
+
+    @app.post("/api/artwork/preview")
+    def artwork_preview_route(body: ArtworkPreviewInput) -> dict:
+        try:
+            return artwork_preview(
+                kind=body.kind,
+                style=body.style,
+                purpose=body.purpose,
+                provider=body.provider,
+                owner="studio-local",
+                fallback_for=body.fallback_for,
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+
+    @app.post("/api/artwork/jobs", status_code=202)
+    def artwork_jobs_create(body: ArtworkJobInput) -> dict:
+        if not body.consent:
+            raise HTTPException(403, "Explicit image-generation consent is required")
+        payload = {
+            "kind": body.kind,
+            "style": body.style,
+            "purpose": body.purpose,
+            "provider": body.provider,
+            "fallback_for": body.fallback_for,
+            "prompt": body.prompt,
+            "template": "studio-image-preview-1",
+            "prompt_hash": body.prompt_hash,
+            **artwork_provider_options(body.provider, body.purpose),
+        }
+        try:
+            return app.state.artwork.enqueue(
+                owner="studio-local",
+                payload=payload,
+                idempotency_key=body.idempotency_key,
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+
+    @app.get("/api/artwork/jobs/{job_id}")
+    def artwork_job_status(job_id: str) -> dict | None:
+        result = app.state.artwork.get("studio-local", job_id)
+        if result is None:
+            raise HTTPException(404, "Artwork job not found.")
+        return result
+
+    @app.get("/api/artwork/jobs/{job_id}/image")
+    def artwork_job_image(job_id: str) -> Response:
+        data = app.state.artwork.asset("studio-local", job_id)
+        if data is None:
+            raise HTTPException(404, "Artwork image is not available yet.")
+        return Response(
+            content=data,
+            media_type="image/png",
+            headers={"Content-Disposition": f'attachment; filename="studio-{job_id}.png"'},
+        )
+
+    @app.get("/api/artwork/usage")
+    def artwork_usage() -> dict:
+        return app.state.artwork.usage()
+
+    @app.get("/api/library/status")
+    def library_status() -> dict:
+        try:
+            return library.status()
+        except library.LibraryError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @app.get("/api/library/search")
+    def library_search(query: str = "", limit: int = 10) -> dict:
+        try:
+            return library.search(query, limit=limit)
+        except library.LibraryError as exc:
+            raise HTTPException(400, str(exc)) from None
 
     static = Path(__file__).parent / "static"
     app.mount("/static", StaticFiles(directory=static, check_dir=False), name="static")
