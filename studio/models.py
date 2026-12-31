@@ -68,3 +68,25 @@ class AgentEvaluateInput(BaseModel):
 class RollbackInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     version_id: str = Field(min_length=1)
+
+
+class ArtworkPreviewInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    kind: str = Field(min_length=1, max_length=2000)
+    style: Literal["recommended", "outrun"] = "recommended"
+    purpose: Literal["final", "preview"] = "final"
+    provider: Literal["comfyui", "openai_images"] = "comfyui"
+    fallback_for: str | None = Field(default=None, max_length=64)
+
+
+class ArtworkJobInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    kind: str = Field(min_length=1, max_length=2000)
+    style: Literal["recommended", "outrun"] = "recommended"
+    purpose: Literal["final", "preview"] = "final"
+    provider: Literal["comfyui", "openai_images"] = "comfyui"
+    fallback_for: str | None = Field(default=None, max_length=64)
+    prompt: str = Field(min_length=1, max_length=12000)
+    prompt_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    idempotency_key: str = Field(min_length=12, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+    consent: StrictBool
