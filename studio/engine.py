@@ -480,13 +480,19 @@ def _evaluate(prompt: str, answer: str, reference: str, steps: list[dict]) -> li
                 value = float(reference in answer)
                 detail = "Case-sensitive reference substring match; not semantic correctness."
             else:
+                from inspect import signature
+
                 from deepeval.metrics import ExactMatchMetric
                 from deepeval.test_case import LLMTestCase
 
                 metric = ExactMatchMetric(threshold=1.0)
+                options = {"_show_indicator": False}
+                # DeepEval 3 accepts this logging opt-out; 4 removed the keyword.
+                if "_log_metric_to_confident" in signature(metric.measure).parameters:
+                    options["_log_metric_to_confident"] = False
                 value = metric.measure(
                     LLMTestCase(input=prompt, actual_output=answer, expected_output=reference),
-                    _show_indicator=False, _log_metric_to_confident=False,
+                    **options,
                 )
                 detail = "Exact match after stripping edge whitespace; not semantic correctness."
             passed = value >= 1.0
