@@ -72,6 +72,7 @@ is validated as a complete PNG at the fixed size. The provider never accepts a
 client-supplied URL, model ID, credential or endpoint. Payloads are bound to a hash
 and the local route so changing configuration or construction invalidates consent.
 
+
 Privacy and limits: artwork is symbolic illustration, not evidence, a chart or a
 claim about a person or event. Prompts instruct the model not to render text,
 numbers, labels or healing claims. There are no bookings, payments or external
