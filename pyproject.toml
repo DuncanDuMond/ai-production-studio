@@ -16,7 +16,7 @@ dependencies = [
   "haystack-ai>=2.10,<3",
   # Ragas 0.4.4 tolerates removed optional VertexAI imports in community 0.4.2.
   "langchain-community>=0.4.2,<0.5",
-  "deepeval>=3,<4",
+  "deepeval>=3,<5",
   "langfuse>=3,<6",
   "arize-phoenix-otel>=0.13,<1",
   "opentelemetry-sdk>=1.30,<2",
